@@ -1,0 +1,40 @@
+﻿version: "3.9"
+
+services:
+  db:
+    image: postgres:16
+    container_name: rental_db
+    environment:
+      POSTGRES_DB: apartment_portal
+      POSTGRES_USER: portal_user
+      POSTGRES_PASSWORD: portal_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./backend
+    container_name: rental_backend
+    environment:
+      FLASK_ENV: development
+      DATABASE_URL: postgresql+psycopg2://portal_user:portal_pass@db:5432/apartment_portal
+      JWT_SECRET_KEY: super-secret-jwt-key
+      CORS_ORIGINS: http://localhost:4200
+    ports:
+      - "5000:5000"
+    depends_on:
+      - db
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: rental_frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
